@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Expense Tracker | Dashboard</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    * {margin:0; padding:0; box-sizing:border-box; font-family:'Poppins',sans-serif;}
+    body {
+      display:flex; min-height:100vh;
+      background:#f3f4f6;
+    }
+    /* Sidebar */
+    .sidebar {
+      width:220px; background:#2563eb; color:white;
+      padding:20px; display:flex; flex-direction:column;
+    }
+    .sidebar h2 {margin-bottom:30px; text-align:center;}
+    .sidebar a {
+      color:white; text-decoration:none; margin:10px 0; display:block;
+      padding:10px; border-radius:8px; transition:0.3s;
+    }
+    .sidebar a:hover {background:#1e40af;}
+    /* Main */
+    .main {
+      flex:1; display:flex; flex-direction:column;
+    }
+    /* Navbar */
+    .navbar {
+      height:60px; background:white; display:flex;
+      justify-content:space-between; align-items:center;
+      padding:0 20px; box-shadow:0 2px 4px rgba(0,0,0,0.1);
+    }
+    .navbar h1 {font-size:20px; color:#1f2937;}
+    .navbar button {
+      padding:8px 16px; border:none; border-radius:8px;
+      background:#ef4444; color:white; cursor:pointer;
+    }
+    .navbar button:hover {background:#b91c1c;}
+    /* Content */
+    .content {
+      flex:1; padding:20px;
+    }
+    .cards {
+      display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+      gap:20px; margin-bottom:30px;
+    }
+    .card {
+      background:white; padding:20px; border-radius:12px;
+      box-shadow:0 4px 12px rgba(0,0,0,0.1);
+    }
+    .card h3 {margin-bottom:10px; font-size:16px; color:#6b7280;}
+    .card p {font-size:20px; font-weight:600;}
+    /* Table */
+    table {
+      width:100%; border-collapse:collapse; background:white;
+      border-radius:12px; overflow:hidden; box-shadow:0 4px 12px rgba(0,0,0,0.1);
+    }
+    table th, table td {
+      padding:12px 15px; text-align:left; border-bottom:1px solid #e5e7eb;
+    }
+    table th {background:#f9fafb; color:#374151;}
+    table tr:last-child td {border-bottom:none;}
+    /* Chart Placeholder */
+    .chart {
+      margin-top:30px; background:white; height:250px;
+      border-radius:12px; box-shadow:0 4px 12px rgba(0,0,0,0.1);
+      display:flex; justify-content:center; align-items:center;
+      color:#6b7280; font-size:16px;
+    }
+  </style>
+</head>
+<body>
+  <!-- Sidebar -->
+  <div class="sidebar">
+    <h2>💰 Tracker</h2>
+    <a href="/dashboard.html">Dashboard</a>
+    <a href="/add-expense.html">Add Expense</a>
+    <a href="#">Reports</a>
+    <a href="#">Settings</a>
+  </div>
+
+  <!-- Main -->
+  <div class="main">
+    <!-- Navbar -->
+    <div class="navbar">
+      <h1>Dashboard</h1>
+       <button onclick="window.location.href='/logout'" 
+        style="padding:10px 20px; border:none; border-radius:8px; background:#ef4444; color:#fff; cursor:pointer; font-weight:bold;">Logout</button>
+    </div>
+    <!-- Content -->
+    <div class="content">
+      <!-- Summary Cards -->
+      <div class="cards">
+      <div class="card">
+    <h3>Total Balance</h3>
+    <p id="balance">₹0</p>
+  </div>
+  <div class="card">
+    <h3>Total Income</h3>
+    <p id="income">₹0</p>
+  </div>
+  <div class="card">
+    <h3>Total Expenses</h3>
+    <p id="expenses">₹0</p>
+  </div>
+</div>
+      <!-- Recent Expenses Table -->
+      <table>
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Category</th>
+            <th>Amount</th>
+            <th>Notes</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="expense-table-body"></tbody>
+        <script>
+          fetch('/expenses')
+          .then(res => res.json())
+           .then(data => {
+           let tbody = document.getElementById("expense-table-body");
+           tbody.innerHTML = data.map(exp => `
+        <tr>
+          <td>${exp.expense_date}</td>
+          <td>${exp.category}</td>
+          <td>₹${exp.amount}</td>
+          <td>${exp.notes || ''}</td>
+          </tr>
+             `).join('');
+              });
+            </script>
+      </table>
+      <!-- Chart Placeholder -->
+      <div class="chart">
+        📊 Expense Chart Placeholder
+      </div>
+    </div>
+  </div>
+        <!--expenses-->
+    <script>
+  function loadExpenses() {
+    fetch('/expenses')
+      .then(res => res.json())
+      .then(data => {
+        let tbody = document.getElementById("expense-table-body");
+        if (!tbody) return;
+        tbody.innerHTML = data.map(exp => `
+          <tr>
+            <td>${exp.expense_date}</td>
+            <td>${exp.category}</td>
+            <td>₹${exp.amount}</td>
+            <td>${exp.notes || ''}</td>
+          </tr>
+        `).join('');
+      })
+      .catch(err => console.error("❌ Error loading expenses:", err));
+  }
+
+   //<!--Summary-->//
+    function loadSummary() {
+    fetch('/summary')
+      .then(res => res.json())
+      .then(data => {
+        document.getElementById("balance").innerText = `₹${data.balance}`;
+        document.getElementById("income").innerText = `₹${data.totalIncome}`;
+        document.getElementById("expenses").innerText = `₹${data.totalExpenses}`;
+      })
+      .catch(err => console.error("❌ Error loading summary:", err));
+  }
+    
+    // Delete expense function//
+    function loadExpenses() {
+  fetch('/expenses')
+    .then(res => res.json())
+    .then(data => {
+      let tbody = document.getElementById("expense-table-body");
+      tbody.innerHTML = data.map(exp => `
+        <tr>
+          <td>${exp.expense_date}</td>
+          <td>${exp.category}</td>
+          <td>₹${exp.amount}</td>
+          <td>${exp.notes || ''}</td>
+          <td>
+            <form action="/delete-expense/${exp.id}" method="POST" onsubmit="return confirm('Are you sure you want to delete this expense?');">
+              <button type="submit" style="background:#ef4444;color:white;border:none;padding:5px 10px;border-radius:5px;cursor:pointer;">Delete</button>
+            </form>
+          </td>
+        </tr>
+      `).join('');
+    })
+    .catch(err => console.error("❌ Error loading expenses:", err));
+}
+  // Load summary when dashboard opens
+  loadSummary();
+  // Load when dashboard opens
+  loadExpenses();    
+</script>
+</body>
+</html>
